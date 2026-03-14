@@ -1,65 +1,112 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Navbar from '@/components/layout/Navbar';
+import { ArrowRight, Zap, BookOpen, Target } from 'lucide-react';
+
+const examples = [
+  { label: 'facebook/react', url: 'facebook/react' },
+  { label: 'vercel/next.js', url: 'vercel/next.js' },
+  { label: 'torvalds/linux', url: 'torvalds/linux' },
+];
+
+export default function HomePage() {
+  const [repoUrl, setRepoUrl] = useState('');
+  const router = useRouter();
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!repoUrl.trim()) return;
+    const encoded = encodeURIComponent(repoUrl.trim());
+    router.push(`/analyze?repo=${encoded}`);
+  }
+
+  function handleExample(url: string) {
+    setRepoUrl(url);
+    router.push(`/analyze?repo=${encodeURIComponent(url)}`);
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-[var(--color-gh-bg)]">
+      <Navbar />
+
+      <main className="mx-auto max-w-[1280px] px-4 lg:px-6">
+        {/* Hero */}
+        <div className="pt-24 pb-16 max-w-2xl">
+          <h1 className="text-5xl font-semibold text-[var(--color-gh-text)] leading-tight mb-4 tracking-tight">
+            Turn any repository
+            <br />
+            into a learning system.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+          <p className="text-xl text-[var(--color-gh-text-secondary)] leading-relaxed mb-8">
+            Paste a GitHub URL. Get documentation, flashcards, DSA problems,
+            and quizzes — generated from real code.
+          </p>
+
+          <form onSubmit={handleSubmit} className="flex gap-3 mb-4">
+            <input
+              type="text"
+              value={repoUrl}
+              onChange={(e) => setRepoUrl(e.target.value)}
+              placeholder="https://github.com/owner/repo"
+              className="flex-1 h-10 rounded-md border border-[var(--color-gh-border)] bg-[var(--color-gh-bg)] px-3 text-sm text-[var(--color-gh-text)] font-mono placeholder:text-[var(--color-gh-text-muted)] focus:outline-none focus:border-[var(--color-gh-blue)] focus:ring-1 focus:ring-[var(--color-gh-blue)] transition-colors"
+            />
+            <button
+              type="submit"
+              className="flex items-center gap-2 h-10 px-4 rounded-md bg-[var(--color-gh-green)] hover:bg-[var(--color-gh-green-hover)] text-white text-sm font-semibold transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              Analyze Repository
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+
+          <p className="text-xs text-[var(--color-gh-text-muted)]">
+            Try:{' '}
+            {examples.map((ex, i) => (
+              <span key={ex.url}>
+                <button
+                  onClick={() => handleExample(ex.url)}
+                  className="text-[var(--color-gh-blue)] hover:underline"
+                >
+                  {ex.label}
+                </button>
+                {i < examples.length - 1 && ' · '}
+              </span>
+            ))}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-24 max-w-2xl">
+          {[
+            { icon: Zap, label: '2.3s average analysis', desc: 'Powered by Gemini 1.5 Flash' },
+            { icon: Target, label: '5 learning modes', desc: 'Overview · Flashcards · DSA · Quiz · Docs' },
+            { icon: BookOpen, label: 'Any public repo', desc: 'No auth required for public repositories' },
+          ].map(({ icon: Icon, label, desc }) => (
+            <div
+              key={label}
+              className="rounded-md border border-[var(--color-gh-border)] bg-[var(--color-gh-surface)] p-4 hover:border-[var(--color-gh-border-muted)] transition-colors"
+            >
+              <Icon className="h-5 w-5 text-[var(--color-gh-text-muted)] mb-2" />
+              <p className="text-sm font-semibold text-[var(--color-gh-text)] mb-0.5">{label}</p>
+              <p className="text-xs text-[var(--color-gh-text-muted)]">{desc}</p>
+            </div>
+          ))}
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="border-t border-[var(--color-gh-border)] py-6">
+        <div className="mx-auto max-w-[1280px] px-4 lg:px-6 flex items-center justify-between text-xs text-[var(--color-gh-text-muted)]">
+          <span>© 2024 CodeDNA</span>
+          <div className="flex gap-4">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--color-gh-text-secondary)] transition-colors">
+              GitHub
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
